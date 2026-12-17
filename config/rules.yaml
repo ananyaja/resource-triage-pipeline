@@ -1,0 +1,58 @@
+topics:
+  data-engineering:
+    - bigquery
+    - sql
+    - pipeline
+    - etl
+    - data
+    - gcp
+    - warehouse
+  python-automation:
+    - python
+    - pandas
+    - script
+    - automation
+    - bash
+    - linux
+    - cli
+  math-foundations:
+    - calculus
+    - probability
+    - statistics
+    - linear algebra
+    - optimization
+    - mit
+  systems-hardware:
+    - electronics
+    - microcontroller
+    - esp32
+    - sdr
+    - radio
+    - circuit
+
+purposes:
+  learn:
+    - tutorial
+    - course
+    - guide
+    - lecture
+    - handbook
+  build:
+    - repo
+    - github
+    - code
+    - example
+    - template
+  reference:
+    - docs
+    - documentation
+    - api
+    - specification
+    - paper
+    - pdf
+
+defaults:
+  topic: "uncategorized"
+  purpose: "review"
+  status: "inbox"
+  stale_days: 21

@@ -1,2 +1,0 @@
-https://cloud.google.com/bigquery/docs/best-practices-performance-overview | check partitioning
-https://docs.python.org/3/library/pathlib.html

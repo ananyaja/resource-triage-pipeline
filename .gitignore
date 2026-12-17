@@ -193,3 +193,7 @@ __marimo__/
 # Generated triage outputs
 data/links.csv
 REPORT.md
+__pycache__/
+*.py[cod]
+.venv/
+venv/

@@ -11,8 +11,10 @@ RULES_FILE = BASE_DIR / "config" / "rules.yaml"
 
 
 def load_rules() -> dict:
+    if not RULES_FILE.exists():
+        return {}
     with RULES_FILE.open("r", encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        return yaml.safe_load(f) or {}
 
 
 def extract_sample_text(pdf_path: Path, max_pages: int = 3) -> str:
@@ -28,11 +30,15 @@ def extract_sample_text(pdf_path: Path, max_pages: int = 3) -> str:
 
 
 def detect_topic(text: str, topics: dict[str, list[str]], fallback: str) -> str:
+    if not topics:
+        return fallback
     lowered = text.lower()
     best_topic = fallback
     best_score = 0
     for topic, keywords in topics.items():
-        score = sum(lowered.count(kw.lower()) for kw in keywords)
+        if not keywords:
+            continue
+        score = sum(lowered.count(str(kw).lower()) for kw in keywords)
         if score > best_score:
             best_score = score
             best_topic = topic
@@ -59,11 +65,15 @@ def main() -> None:
         return
 
     rules = load_rules()
+    topics = rules.get("topics") or {}
+    defaults = rules.get("defaults") or {}
+    default_topic = defaults.get("topic", "uncategorized")
+
     moved = 0
 
     for pdf_path in pdfs:
         sample = extract_sample_text(pdf_path)
-        topic = detect_topic(sample, rules["topics"], rules["defaults"]["topic"])
+        topic = detect_topic(sample, topics, default_topic)
         dest = safe_destination(PDF_LIBRARY / topic, pdf_path.name)
         shutil.move(str(pdf_path), str(dest))
         print(f"Moved: {pdf_path.name} -> {topic}/")

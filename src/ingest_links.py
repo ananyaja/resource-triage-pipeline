@@ -26,8 +26,10 @@ CSV_HEADERS = [
 
 
 def load_rules() -> dict:
+    if not RULES_FILE.exists():
+        return {}
     with RULES_FILE.open("r", encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        return yaml.safe_load(f) or {}
 
 
 def normalize_url(raw_url: str) -> str:
@@ -61,7 +63,11 @@ def extract_meta_description(soup: BeautifulSoup) -> str:
 
 
 def extract_canonical_url(soup: BeautifulSoup, base_url: str) -> str:
-    link_tag = soup.find("link", rel=lambda val: val and "canonical" in [v.lower() for v in (val if isinstance(val, list) else [val])])
+    link_tag = soup.find(
+        "link",
+        rel=lambda val: val
+        and "canonical" in [v.lower() for v in (val if isinstance(val, list) else [val])],
+    )
     if link_tag and link_tag.get("href"):
         resolved = urljoin(base_url, link_tag["href"].strip())
         if resolved.startswith(("http://", "https://")):
@@ -112,11 +118,15 @@ def fetch_metadata(url: str, timeout: int = 8) -> dict[str, str | int]:
 
 
 def classify(text: str, mapping: dict[str, list[str]], fallback: str) -> str:
+    if not mapping:
+        return fallback
     lowered = text.lower()
     best_label = fallback
     best_hits = 0
     for label, keywords in mapping.items():
-        hits = sum(1 for kw in keywords if kw.lower() in lowered)
+        if not keywords:
+            continue
+        hits = sum(1 for kw in keywords if str(kw).lower() in lowered)
         if hits > best_hits:
             best_hits = hits
             best_label = label
@@ -146,6 +156,13 @@ def main() -> None:
         return
 
     rules = load_rules()
+    topics = rules.get("topics") or {}
+    purposes = rules.get("purposes") or {}
+    defaults = rules.get("defaults") or {}
+
+    default_topic = defaults.get("topic", "uncategorized")
+    default_purpose = defaults.get("purpose", "review")
+
     existing_urls = load_existing_urls()
     file_exists = CSV_FILE.exists() and CSV_FILE.stat().st_size > 0
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -180,8 +197,8 @@ def main() -> None:
             description = str(meta["description"])
             search_blob = f"{effective_url} {title} {description} {note}"
 
-            topic = classify(search_blob, rules["topics"], rules["defaults"]["topic"])
-            purpose = classify(search_blob, rules["purposes"], rules["defaults"]["purpose"])
+            topic = classify(search_blob, topics, default_topic)
+            purpose = classify(search_blob, purposes, default_purpose)
 
             writer.writerow(
                 {

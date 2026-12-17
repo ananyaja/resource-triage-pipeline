@@ -2,19 +2,23 @@ topics:
   data-engineering:
     - bigquery
     - sql
+    - mysql
     - pipeline
     - etl
     - data
     - gcp
     - warehouse
+    - cloud
   python-automation:
     - python
     - pandas
+    - numpy
     - script
     - automation
     - bash
     - linux
     - cli
+    - git
   math-foundations:
     - calculus
     - probability
@@ -29,29 +33,14 @@ topics:
     - sdr
     - radio
     - circuit
-
-purposes:
-  learn:
-    - tutorial
-    - course
-    - guide
-    - lecture
-    - handbook
-  build:
-    - repo
-    - github
-    - code
-    - example
-    - template
-  reference:
-    - docs
-    - documentation
-    - api
-    - specification
-    - paper
-    - pdf
-
-defaults:
+  # Example new topic if you have general reading/reference links:
+  writing-productivity:
+    - markdown
+    - blog
+    - notes
+    - checklist
+    - productivity
+  defaults:
   topic: "uncategorized"
   purpose: "review"
   status: "inbox"

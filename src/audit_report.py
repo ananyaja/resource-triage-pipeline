@@ -16,9 +16,13 @@ def main() -> None:
         print("No links.csv found yet.")
         return
 
-    with RULES_FILE.open("r", encoding="utf-8") as f:
-        rules = yaml.safe_load(f)
-    stale_days = rules["defaults"].get("stale_days", 21)
+    rules = {}
+    if RULES_FILE.exists():
+        with RULES_FILE.open("r", encoding="utf-8") as f:
+            rules = yaml.safe_load(f) or {}
+
+    defaults = rules.get("defaults") or {}
+    stale_days = defaults.get("stale_days", 21)
 
     with CSV_FILE.open("r", encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))

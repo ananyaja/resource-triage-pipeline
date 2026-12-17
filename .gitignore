@@ -197,3 +197,6 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+
+data/pdf_library/
+data/pdf_needs_review/

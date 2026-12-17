@@ -29,16 +29,16 @@ def extract_sample_text(pdf_path: Path, max_pages: int = 3) -> str:
         return pdf_path.stem
 
 
-def detect_topic(text: str, topics: dict[str, list[str]], fallback: str) -> str:
-    if not topics:
+def detect_topic(text: str, topics: dict, fallback: str) -> str:
+    if not isinstance(topics, dict) or not topics:
         return fallback
     lowered = text.lower()
     best_topic = fallback
     best_score = 0
     for topic, keywords in topics.items():
-        if not keywords:
+        if not isinstance(keywords, list):
             continue
-        score = sum(lowered.count(str(kw).lower()) for kw in keywords)
+        score = sum(lowered.count(str(kw).lower()) for kw in keywords if kw is not None)
         if score > best_score:
             best_score = score
             best_topic = topic
